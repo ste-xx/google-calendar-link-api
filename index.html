@@ -1,76 +1,37 @@
-
-<!doctype html>
+<!-- index.html -->
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Add to Google Calendar — current date</title>
-<style>
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial;margin:32px;color:#111}
-.card{max-width:720px;padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.06)}
-pre{background:#f7f7f8;padding:12px;border-radius:8px;overflow:auto}
-button{padding:10px 14px;border-radius:8px;border:0;background:#1a73e8;color:#fff;font-weight:600}
-.muted{color:#666;font-size:13px}
-.row{display:flex;gap:12px;align-items:center}
-</style>
+  <meta charset="UTF-8">
+  <title>Create Google Calendar Entry</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 </head>
 <body>
-<div class="card">
-<h1>Add an event on the CURRENT DATE</h1>
-<p class="muted">This uses the public Google Calendar "add event" link API. It always opens a new event creation page for today's date.</p>
-
-
-<div class="row">
-<a id="simpleLink" href="#" target="_blank"><button>Open "Add to Google Calendar" (today)</button></a>
-<div id="simpleInfo" class="muted"></div>
-</div>
-
-
-<details>
-<summary>Developer notes</summary>
-<pre>
-The link format is:
-https://calendar.google.com/calendar/render?action=TEMPLATE&text=Title&dates=YYYYMMDD/YYYYMMDD&details=Notes
-
-
-For all-day events, the end date should be the day AFTER the event's last day. This example always sets an all-day event on today's date.
-</pre>
-</details>
-</div>
-
-
-<script>
-// ---------- Utility: today's date in required formats ----------
-function pad(n){return n<10? '0'+n : ''+n}
-function todayParts(){
-const d = new Date();
-return {y:d.getFullYear(), m:pad(d.getMonth()+1), day:pad(d.getDate())}
-}
-function yyyymmdd(){ const p = todayParts(); return p.y + p.m + p.day }
-function isoDate(){ const p = todayParts(); return p.y + '-' + p.m + '-' + p.day }
-
-
-// ---------- Build a Google Calendar "create event" URL for today (all-day) ----------
-const simpleButton = document.getElementById('simpleLink')
-const simpleInfo = document.getElementById('simpleInfo')
-(function(){
-const start = yyyymmdd()
-// for all-day events Google expects an end date that is the day AFTER the event's last day
-const d = new Date()
-d.setDate(d.getDate() + 1)
-const end = '' + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate())
-
-
-const params = new URLSearchParams({
-action: 'TEMPLATE',
-text: 'Event on ' + isoDate(),
-dates: start + '/' + end,
-details: 'Created with simple add-to-calendar link',
-})
-const url = 'https://calendar.google.com/calendar/render?' + params.toString()
-simpleButton.href = url
-simpleInfo.textContent = url
-})()
-</script>
+  <div id="app">
+    <h2>Create Google Calendar Entry for Today</h2>
+    <button @click="openCalendarLink">Create Calendar Entry</button>
+  </div>
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      methods: {
+        openCalendarLink() {
+          const today = new Date();
+          const yyyy = today.getFullYear();
+          const mm = String(today.getMonth() + 1).padStart(2, '0');
+          const dd = String(today.getDate()).padStart(2, '0');
+          const dateStr = `${yyyy}${mm}${dd}`;
+          // Google Calendar colorId 8 is gray
+          const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+            `&text=My+Event` +
+            `&dates=${dateStr}T090000Z/${dateStr}T100000Z` +
+            `&details=Created+from+website` +
+            `&color=8` +
+            `&privacy=private`;
+          window.open(url, '_blank');
+        }
+      }
+    }).mount('#app');
+  </script>
 </body>
 </html>
