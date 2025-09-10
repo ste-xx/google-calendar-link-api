@@ -1,37 +1,63 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>Create Google Calendar Entry</title>
-  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 </head>
 <body>
-  <div id="app">
-    <h2>Create Google Calendar Entry for Today</h2>
-    <button @click="openCalendarLink">Create Calendar Entry</button>
-  </div>
+  <h1>Create Google Calendar Entry for Today</h1>
+  <button id="google-calendar-btn">Add to Google Calendar</button>
+  <button id="ics-btn">Download ICS</button>
+
   <script>
-    const { createApp } = Vue;
-    createApp({
-      methods: {
-        openCalendarLink() {
-          const today = new Date();
-          const yyyy = today.getFullYear();
-          const mm = String(today.getMonth() + 1).padStart(2, '0');
-          const dd = String(today.getDate()).padStart(2, '0');
-          const dateStr = `${yyyy}${mm}${dd}`;
-          // Google Calendar colorId 8 is gray
-          const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
-            `&text=My+Event` +
-            `&dates=${dateStr}T090000Z/${dateStr}T100000Z` +
-            `&details=Created+from+website` +
-            `&color=8` +
-            `&privacy=private`;
-          window.open(url, '_blank');
-        }
-      }
-    }).mount('#app');
+    function pad(n) { return n < 10 ? '0' + n : n; }
+
+    function getTodayISO() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = pad(now.getMonth() + 1);
+      const day = pad(now.getDate());
+      return `${year}${month}${day}`;
+    }
+
+    document.getElementById('google-calendar-btn').onclick = function() {
+      const today = getTodayISO();
+      // All-day event for today
+      const details = {
+        text: 'Private Event',
+        dates: `${today}/${today}`,
+        details: 'This is a private event.',
+        color: '8', // gray
+        visibility: 'private'
+      };
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(details.text)}&dates=${details.dates}&details=${encodeURIComponent(details.details)}&color=${details.color}&visibility=${details.visibility}`;
+      window.open(url, '_blank');
+    };
+
+    document.getElementById('ics-btn').onclick = function() {
+      const today = getTodayISO();
+      const icsContent =
+`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//YourApp//EN
+BEGIN:VEVENT
+SUMMARY:Private Event
+DTSTART;VALUE=DATE:${today}
+DTEND;VALUE=DATE:${today}
+DESCRIPTION:This is a private event.
+CLASS:PRIVATE
+COLOR:GRAY
+END:VEVENT
+END:VCALENDAR`;
+
+      const blob = new Blob([icsContent], { type: 'text/calendar' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'event.ics';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
   </script>
 </body>
 </html>
